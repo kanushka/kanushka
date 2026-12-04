@@ -10,9 +10,14 @@
 - ⚡ Fun fact: ...
 -->
 
+<!--
+
 [![Github](https://img.shields.io/github/followers/kanushka?label=Follow&style=social)](https://github.com/kanushka) 
 
 ![Profile](http://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=kanushka&theme=github)
 
+ ![Commits](http://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=kanushka&theme=github) 
+ -->
 
-<!-- ![Commits](http://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=kanushka&theme=github) -->
+
+[![My 2026 GitHub Wrapped](https://git-wrapped.com/api/github/wrapped-card?username=kanushka&theme=0)](https://git-wrapped.com/profiles/kanushka)
