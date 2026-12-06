@@ -6,8 +6,6 @@
 <a href="https://github.com/kanushka/cell-architect"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/cell-architect-dark.svg"><img alt="cell-architect — draw cell-based architecture diagrams from a small text DSL" src="cards/cell-architect-light.svg" width="49%"></picture></a>
 <a href="https://skills.kanushka.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/skills-dark.svg"><img alt="skills — practical, tested skills for AI coding agents" src="cards/skills-light.svg" width="49%"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="cards/now-dark.svg"><img alt="Right now: building integration and cloud tooling at WSO2, exploring AI agents and agent skills. Ask me about developer experience, developer tools, and how I use AI day to day." src="cards/now-light.svg" width="100%"></picture>
-
 <a href="https://github.com/kanushka"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/activity-dark.svg"><img alt="A year of GitHub contributions, drawn as dots" src="cards/activity-light.svg" width="100%"></picture></a>
 
 <p align="center">
