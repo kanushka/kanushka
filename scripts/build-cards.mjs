@@ -112,6 +112,8 @@ const pill = (x, y, label, t, { size = 14, disc = false, fill = 'none', color = 
   };
 };
 
+const RIGHT_LID = '<ellipse cx="302" cy="254" rx="36" ry="16" fill="#db9461"/><path d="M270 252 Q302 268 334 252" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>';
+
 function hero(t, avatar) {
   const W = 830, H = 340;
   const p = pill(260, 272, 'kanushka.com', t, { disc: true });
@@ -125,7 +127,30 @@ function hero(t, avatar) {
 <rect width="${W}" height="${H}" fill="url(#dots)" clip-path="url(#card)"/>
 ${frame(W, H, t)}
 <circle cx="134" cy="170" r="84" fill="#ffffff"/>
-<image href="data:image/png;base64,${avatar}" x="50" y="86" width="168" height="168" clip-path="url(#face)" filter="url(#mono)"/>
+<style>
+@keyframes blink{0%,25%{opacity:0}25.1%,26.9%{opacity:1}27%,100%{opacity:0}}
+@keyframes glint{0%,50%{transform:translate(110px,0)}62.5%,100%{transform:translate(420px,0)}}
+.blink{opacity:0}
+.blink{animation:blink 8s infinite}
+.glint{transform:translate(110px,0);animation:glint 8s linear infinite}
+@media (prefers-reduced-motion:reduce){.blink,.glint{animation:none}}
+</style>
+<g clip-path="url(#face)" filter="url(#mono)">
+  <g>
+    <image href="data:image/png;base64,${avatar}" x="50" y="86" width="168" height="168"/>
+    <g transform="translate(50 86) scale(.336)">
+      <g class="blink">
+        <ellipse cx="192" cy="253" rx="34" ry="16" fill="#db9461"/>
+        <path d="M162 251 Q192 267 222 251" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <g class="blink">${RIGHT_LID}</g>
+      <clipPath id="lenses"><rect x="150" y="238" width="76" height="52" rx="10"/><rect x="264" y="238" width="78" height="52" rx="10"/></clipPath>
+      <g clip-path="url(#lenses)">
+        <g class="glint"><polygon points="0,220 22,220 -18,310 -40,310" fill="#ffffff" opacity=".85"/><polygon points="30,220 38,220 -2,310 -10,310" fill="#ffffff" opacity=".6"/></g>
+      </g>
+    </g>
+  </g>
+</g>
 <circle cx="134" cy="170" r="85" fill="none" stroke="${t.fg}" stroke-width="2"/>
 <text x="256" y="128" font-size="78" font-weight="800" letter-spacing="-2.6" fill="${t.fg}" style="${NARROW}">Kanushka</text>
 <text x="256" y="196" font-size="78" font-weight="800" letter-spacing="-2.6" fill="${t.fg}" style="${NARROW}">Gayan</text>
@@ -135,43 +160,66 @@ ${p.el}
 `, { fonts: hero.fonts, title: 'Kanushka Gayan — Software engineer' });
 }
 
-function mirrorline(t) {
-  const W = 407, H = 230, half = W / 2;
-  const p = pill(24, 174, 'Play →', t);
-  return svg(W, H, `
-<defs><clipPath id="c"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20"/></clipPath></defs>
-<g clip-path="url(#c)">
-  <rect x="${half}" y="0" width="${half}" height="${H}" fill="${t.fg}"/>
-  <line x1="${half + half / 2}" y1="0" x2="${half + half / 2}" y2="${H}" stroke="${t.inv}" stroke-width="2" stroke-dasharray="6 6"/>
-  <circle r="11" fill="${t.inv}"><animate attributeName="cy" values="40;150;40" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines=".5 0 .5 1;.5 0 .5 1"/><animate attributeName="cx" values="${half + 34};${half + 70};${half + 34}" dur="2.4s" repeatCount="indefinite"/></circle>
-  <circle r="11" fill="none" stroke="${t.inv}" stroke-width="2"><animate attributeName="cy" values="150;40;150" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines=".5 0 .5 1;.5 0 .5 1"/><animate attributeName="cx" values="${W - 34};${W - 70};${W - 34}" dur="2.4s" repeatCount="indefinite"/></circle>
-  <rect x="${half + 20}" y="${H - 28}" width="${half - 40}" height="6" rx="3" fill="${t.inv}"/>
-</g>
-${frame(W, H, t)}
-<text x="24" y="56" font-size="30" font-weight="800" letter-spacing="-.6" fill="${t.fg}">Mirrorline</text>
-<text font-size="14" fill="${t.fg}"><tspan x="24" y="84">A black and white</tspan><tspan x="24" y="102">gravity game I made</tspan></text>
-${p.el}
-`, { fonts: cards.fonts, title: 'Mirrorline — a black and white gravity game' });
+function shades(t) {
+  return t.inv === '#ffffff' ? { L: '#ffffff', D: t.fg } : { L: t.fg, D: t.inv };
 }
 
-function sathiya(t) {
-  const W = 407, H = 230;
-  const filled = new Set([0, 2, 3, 6, 7, 9, 11, 12, 14]);
-  const cw = (W - 48 - 16) / 5;
-  let grid = '';
-  for (let i = 0; i < 15; i++) {
-    const x = 24 + (i % 5) * (cw + 4), y = 116 + Math.floor(i / 5) * 18;
-    grid += `<rect x="${x}" y="${y}" width="${cw}" height="14" rx="4" fill="${filled.has(i) ? t.fg : 'none'}" stroke="${t.fg}" stroke-width="1.5"/>`;
-  }
-  const p = pill(24, 174, 'Visit →', t);
+function stageCard(t, { stage, title, titleExtra = '', sub, cta, aria }) {
+  const W = 407, H = 230, S = 120;
+  const p = pill(0, 0, cta, t, { size: 14 });
+  const px = W - 24 - p.w;
+  const q = pill(px, S + (H - S) / 2 - 16, cta, t, { size: 14 });
   return svg(W, H, `
+<defs><clipPath id="c"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20"/></clipPath></defs>
+<g clip-path="url(#c)">${stage(W, S)}</g>
+<line x1="0" y1="${S}" x2="${W}" y2="${S}" stroke="${t.fg}" stroke-width="2"/>
 ${frame(W, H, t)}
-<text x="24" y="56" font-size="30" font-weight="800" letter-spacing="-.6" fill="${t.fg}">Sathiya</text>
-<text x="24" y="84" font-size="14" fill="${t.fg}">Free timetables for Sri Lankan schools</text>
-<text x="${W - 24}" y="62" text-anchor="end" font-size="40" font-weight="700" fill="${t.fg}" style="font-family:${SINHALA}">සතිය</text>
-${grid}
-${p.el}
-`, { fonts: cards.fonts, title: 'Sathiya — free timetables for Sri Lankan schools' });
+<text x="24" y="${S + 46}" font-size="22" font-weight="800" letter-spacing="-.4" fill="${t.fg}">${esc(title)}${titleExtra}</text>
+<text x="24" y="${S + 72}" font-size="14" fill="${t.fg}">${esc(sub)}</text>
+${q.el}
+`, { fonts: cards.fonts, title: aria });
+}
+
+function mirrorline(t) {
+  const { L, D } = shades(t);
+  return stageCard(t, {
+    title: 'Mirrorline', sub: 'A black and white gravity game I made', cta: 'Play →',
+    aria: 'Mirrorline — a black and white gravity game',
+    stage: (W, S) => {
+      const m = S / 2, r = 11;
+      const x = (p) => (-0.04 * W + 1.08 * W * p).toFixed(1);
+      const kf = [[0, 0], [40, 0], [50, 2 * r], [80, 2 * r], [90, 0], [100, 0]]
+        .map(([p, dy]) => `${p}%{transform:translate(${x(p / 100)}px,${dy}px)}`).join('');
+      return `
+<style>@keyframes ride{${kf}}.rider{animation:ride 4s linear infinite}@media (prefers-reduced-motion:reduce){.rider{animation:none;transform:translate(${x(0.3)}px,0)}}</style>
+<clipPath id="top"><rect width="${W}" height="${m}"/></clipPath>
+<clipPath id="bot"><rect y="${m}" width="${W}" height="${m}"/></clipPath>
+<rect width="${W}" height="${m}" fill="${L}"/>
+<rect y="${m}" width="${W}" height="${m}" fill="${D}"/>
+<g clip-path="url(#top)"><g class="rider"><circle cy="${m - r}" r="${r}" fill="${D}"/></g></g><g clip-path="url(#bot)"><g class="rider"><circle cy="${m - r}" r="${r}" fill="${L}"/></g></g>`;
+    },
+  });
+}
+
+const SATHIYA_DELAYS = [0, 1.75, 3.5, 0.75, 2.5, 4.25, 1.5, 3.25, 0.5, 2.25, 4, 1.25, 3, 0.25, 2, 3.75, 1, 2.75];
+
+function sathiya(t) {
+  return stageCard(t, {
+    title: 'Sathiya', titleExtra: `<tspan dx="8" font-weight="700" style="font-family:${SINHALA}">සතිය</tspan>`,
+    sub: 'Free timetables for Sri Lankan schools', cta: 'Visit →',
+    aria: 'Sathiya — free timetables for Sri Lankan schools',
+    stage: (W, S) => {
+      const padX = 14, padY = 12, gap = 5, cols = 6, rows = 3;
+      const cw = (W - 2 * padX - gap * (cols - 1)) / cols, ch = (S - 2 * padY - gap * (rows - 1)) / rows;
+      const cells = SATHIYA_DELAYS.map((d, i) => {
+        const cx = padX + (i % cols) * (cw + gap), cy = padY + Math.floor(i / cols) * (ch + gap);
+        return `<rect class="cell" style="animation-delay:${d}s" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" rx="4" fill="${t.fg}" fill-opacity="0" stroke="${t.fg}" stroke-width="2"/>`;
+      }).join('');
+      return `
+<style>@keyframes fill{0%,8%{fill-opacity:0}9%,85%{fill-opacity:1}86%,100%{fill-opacity:0}}.cell{animation:fill 6s steps(1) infinite}@media (prefers-reduced-motion:reduce){.cell{animation:none}}</style>
+${cells}`;
+    },
+  });
 }
 
 function repoCard(t, { name, lines, repo, solid, footer }) {
@@ -186,37 +234,6 @@ ${frame(W, H, t, solid ? t.fg : 'none')}
 <text x="24" y="${H - 24}" font-size="13" font-weight="600" fill="${c}">${esc(lang)}</text>
 <text x="${W - 24}" y="${H - 24}" text-anchor="end" font-size="13" font-weight="600" fill="${c}">★ ${stars}</text>
 `, { fonts: cards.fonts, title: `${name} — ${lines.join(' ')}` });
-}
-
-const NOW = [
-  'Building integration & cloud tooling at WSO2',
-  'Exploring AI agents and agent skills',
-  'Ask me about developer experience, developer tools, and how I use AI day to day',
-];
-const STACK = ['Go', 'TypeScript', 'Python', 'JavaScript', 'React', 'Flutter', 'Laravel', 'Ballerina', 'Docker', 'Kubernetes', 'Git', 'Linux'];
-
-function now(t) {
-  const W = 830;
-  let y = 62;
-  const bullets = NOW.map((s) => {
-    y += 28;
-    return `<circle cx="32" cy="${y - 5}" r="4" fill="${t.fg}"/><text x="48" y="${y}" font-size="16" fill="${t.fg}">${esc(s)}</text>`;
-  }).join('');
-  let x = 24, py = y + 28, pills = '';
-  for (const s of STACK) {
-    const p = pill(x, py, s, t, { size: 13 });
-    if (x + p.w > W - 24) { x = 24; py += 42; }
-    const q = pill(x, py, s, t, { size: 13 });
-    pills += q.el;
-    x += q.w + 8;
-  }
-  const H = py + 31 + 24;
-  return svg(W, H, `
-${frame(W, H, t)}
-<text x="24" y="52" font-size="26" font-weight="800" letter-spacing="-.5" fill="${t.fg}">Right now</text>
-${bullets}
-${pills}
-`, { fonts: cards.fonts, title: `Right now: ${NOW.join('. ')}. Stack: ${STACK.join(', ')}` });
 }
 
 function activity(t, d) {
@@ -275,7 +292,7 @@ async function main() {
     'Sathiya Free timetables for Sri Lankan schools Visit →', 'cell-architect skills ★ 0123456789 k',
     'Draw cell-based architecture diagrams from a small text DSL', 'Practical, tested skills for Claude Code, Codex and other AI coding agents',
     data.cell?.primaryLanguage?.name ?? '', data.skills?.primaryLanguage?.name ?? '',
-    'skills.kanushka.com →', 'Right now', ...NOW, ...STACK, 'A year in dots repos contributions day streak .', ...LINKS.map((l) => l[1]),
+    'skills.kanushka.com →', 'A year in dots repos contributions day streak .', ...LINKS.map((l) => l[1]),
   ].join(' ');
   const glyphs = [...new Set(allText)].join('');
   const bricolage = await fontCss('Bricolage+Grotesque', ':opsz,wdth,wght@12..96,75..100,300..800', glyphs);
@@ -294,7 +311,6 @@ async function main() {
     cards.fonts = bricolage;
     out[`cell-architect-${theme}`] = repoCard(t, { name: 'cell-architect', lines: ['Draw cell-based architecture diagrams', 'from a small text DSL'], repo: data.cell });
     out[`skills-${theme}`] = repoCard(t, { name: 'skills', lines: ['Practical, tested skills for Claude Code,', 'Codex and other AI coding agents'], repo: data.skills, solid: true, footer: 'skills.kanushka.com →' });
-    out[`now-${theme}`] = now(t);
     out[`activity-${theme}`] = activity(t, data);
     for (const [id, label] of LINKS) out[`link-${id}-${theme}`] = contact(t, label);
   }
