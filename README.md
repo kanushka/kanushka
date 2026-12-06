@@ -19,4 +19,7 @@
  ![Commits](http://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=kanushka&theme=github) 
  -->
 
+[![@kanushka's GitHub Wrapped 2026](https://git-wrapped.com/api/github/wrapped-card?username=kanushka&theme=0)](https://git-wrapped.com/2026/kanushka)
+
+
 [![My GitHub Wrapped](https://git-wrapped.com/api/github/wrapped-card?username=kanushka&theme=0)](https://git-wrapped.com/profiles/kanushka)
