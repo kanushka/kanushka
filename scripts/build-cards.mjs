@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 
 const LOGIN = 'kanushka';
 const OUT = new URL('../cards/', import.meta.url);
@@ -112,52 +112,22 @@ const pill = (x, y, label, t, { size = 14, disc = false, fill = 'none', color = 
   };
 };
 
-const RIGHT_LID = '<ellipse cx="302" cy="254" rx="36" ry="16" fill="#db9461"/><path d="M270 252 Q302 268 334 252" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>';
-
-function hero(t, avatar) {
-  const W = 830, H = 340;
-  const p = pill(260, 272, 'kanushka.com', t, { disc: true });
+function hero(t) {
+  const W = 830, H = 180;
+  const p = pill(0, 0, 'kanushka.com', t, { disc: true });
+  const q = pill(W - 32 - p.w, 112, 'kanushka.com', t, { disc: true });
   return svg(W, H, `
 <defs>
   <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.3" fill="${t.faint}"/></pattern>
   <clipPath id="card"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20"/></clipPath>
-  <clipPath id="face"><circle cx="134" cy="170" r="84"/></clipPath>
-  <filter id="mono"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.35" intercept="-.12"/><feFuncG type="linear" slope="1.35" intercept="-.12"/><feFuncB type="linear" slope="1.35" intercept="-.12"/></feComponentTransfer></filter>
 </defs>
 <rect width="${W}" height="${H}" fill="url(#dots)" clip-path="url(#card)"/>
 ${frame(W, H, t)}
-<circle cx="134" cy="170" r="84" fill="#ffffff"/>
-<style>
-@keyframes blink{0%,25%{opacity:0}25.1%,26.9%{opacity:1}27%,100%{opacity:0}}
-@keyframes glint{0%,50%{transform:translate(110px,0)}62.5%,100%{transform:translate(420px,0)}}
-.blink{opacity:0}
-.blink{animation:blink 8s infinite}
-.glint{transform:translate(110px,0);animation:glint 8s linear infinite}
-@media (prefers-reduced-motion:reduce){.blink,.glint{animation:none}}
-</style>
-<g clip-path="url(#face)" filter="url(#mono)">
-  <g>
-    <image href="data:image/png;base64,${avatar}" x="50" y="86" width="168" height="168"/>
-    <g transform="translate(50 86) scale(.336)">
-      <g class="blink">
-        <ellipse cx="192" cy="253" rx="34" ry="16" fill="#db9461"/>
-        <path d="M162 251 Q192 267 222 251" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
-      </g>
-      <g class="blink">${RIGHT_LID}</g>
-      <clipPath id="lenses"><rect x="150" y="238" width="76" height="52" rx="10"/><rect x="264" y="238" width="78" height="52" rx="10"/></clipPath>
-      <g clip-path="url(#lenses)">
-        <g class="glint"><polygon points="0,220 22,220 -18,310 -40,310" fill="#ffffff" opacity=".85"/><polygon points="30,220 38,220 -2,310 -10,310" fill="#ffffff" opacity=".6"/></g>
-      </g>
-    </g>
-  </g>
-</g>
-<circle cx="134" cy="170" r="85" fill="none" stroke="${t.fg}" stroke-width="2"/>
-<text x="256" y="128" font-size="78" font-weight="800" letter-spacing="-2.6" fill="${t.fg}" style="${NARROW}">Kanushka</text>
-<text x="256" y="196" font-size="78" font-weight="800" letter-spacing="-2.6" fill="${t.fg}" style="${NARROW}">Gayan</text>
-<text font-size="18" fill="${t.fg}"><tspan x="260" y="232">Software engineer. I learn by day, and build things</tspan><tspan x="260" y="256">that make life easier along the way.</tspan></text>
-${p.el}
-<text x="${260 + p.w + 14}" y="293" font-size="14" font-weight="600" fill="${t.fg}" opacity=".72">Software Engineer @ WSO2 · Sri Lanka</text>
-`, { fonts: hero.fonts, title: 'Kanushka Gayan — Software engineer' });
+<text x="30" y="86" font-size="76" font-weight="800" letter-spacing="-2.6" fill="${t.fg}" style="${NARROW}">Kanushka</text>
+<text x="30" y="148" font-size="76" font-weight="800" letter-spacing="-2.6" fill="${t.fg}" style="${NARROW}">Gayan</text>
+<text font-size="16" fill="${t.fg}" text-anchor="end"><tspan x="${W - 32}" y="58">Software engineer. I learn by day, and build</tspan><tspan x="${W - 32}" y="80">things that make life easier along the way.</tspan></text>
+${q.el}
+`, { fonts: cards.fonts, title: 'Kanushka Gayan — Software engineer. I learn by day, and build things that make life easier along the way.' });
 }
 
 function shades(t) {
@@ -284,7 +254,6 @@ const cards = {};
 async function main() {
   if (!TOKEN) throw new Error('GITHUB_TOKEN is required');
   const data = await loadData();
-  const avatar = (await readFile(new URL('../assets/avatar.png', import.meta.url))).toString('base64');
 
   const allText = [
     'KanushkaGayan', 'Software engineer. I learn by day, and build things that make life easier along the way.',
@@ -298,13 +267,12 @@ async function main() {
   const bricolage = await fontCss('Bricolage+Grotesque', ':opsz,wdth,wght@12..96,75..100,300..800', glyphs);
   const sinhala = await fontCss('Noto+Sans+Sinhala', ':wght@700', 'සතිය');
   cards.fonts = bricolage;
-  hero.fonts = bricolage;
   const sathiyaFonts = bricolage + '\n' + sinhala;
 
   await mkdir(OUT, { recursive: true });
   const out = {};
   for (const [theme, t] of Object.entries(THEMES)) {
-    out[`hero-${theme}`] = hero(t, avatar);
+    out[`hero-${theme}`] = hero(t);
     out[`mirrorline-${theme}`] = mirrorline(t);
     cards.fonts = sathiyaFonts;
     out[`sathiya-${theme}`] = sathiya(t);
