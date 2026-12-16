@@ -6,7 +6,7 @@
 <a href="https://github.com/kanushka/cell-architect"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/cell-architect-dark.svg"><img alt="cell-architect — draw cell-based architecture diagrams from a small text DSL" src="cards/cell-architect-light.svg" width="49%"></picture></a>
 <a href="https://skills.kanushka.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/skills-dark.svg"><img alt="skills — practical, tested skills for AI coding agents" src="cards/skills-light.svg" width="49%"></picture></a>
 
-<a href="https://github.com/kanushka"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/activity-dark.svg"><img alt="A year of GitHub contributions, drawn as dots" src="cards/activity-light.svg" width="100%"></picture></a>
+<!-- <a href="https://github.com/kanushka"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/activity-dark.svg"><img alt="A year of GitHub contributions, drawn as dots" src="cards/activity-light.svg" width="100%"></picture></a> -->
 
 <p align="center">
 <a href="https://www.linkedin.com/in/kanushka-gayan"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/link-linkedin-dark.svg"><img alt="LinkedIn" src="cards/link-linkedin-light.svg"></picture></a>
